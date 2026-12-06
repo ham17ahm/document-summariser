@@ -15,21 +15,21 @@ pipeline:
 
 # Short names for `summarise input.pdf -m <name>` (consolidation model).
 model_aliases:
-  argon: gemini_argon_medium
-  argonhigh: gemini_argon_high
+  neon: gemini_neon_medium
+  neonhigh: gemini_neon_high
 
 # Each provider names a vendor and inherits its type, api_key_env and base_url
 # from the vendors block below. See config/master_config.yaml for a commented guide.
 providers:
-  gemini_argon_medium:
+  gemini_neon_medium:
     vendor: google
-    model: gemini-4-argon
+    model: gemini-4-neon
     max_output_tokens: 32768
     thinking_config:
       thinking_level: medium
-  gemini_argon_high:
+  gemini_neon_high:
     vendor: google
-    model: gemini-4-argon
+    model: gemini-4-neon
     max_output_tokens: 65536
     thinking_config:
       thinking_level: high

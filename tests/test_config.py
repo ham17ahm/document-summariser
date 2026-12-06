@@ -20,7 +20,7 @@ def test_master_config_loads():
     assert config.min_summaries == 4
     assert config.correction_provider == "gemini"
     assert config.summarisers == ["chatgpt_gpt6", "claude", "grok", "deepseek"]
-    assert config.consolidator == "gemini_argon_medium"
+    assert config.consolidator == "gemini_neon_medium"
     assert config.ocr["provider"] == "google_cloud_vision"
     assert config.providers["claude"].type == "anthropic"
     assert config.providers["claude"].api_key_env == "ANTHROPIC_API_KEY"
@@ -65,6 +65,7 @@ def test_packaged_default_config_loads():
     assert default_config_path().exists()
     assert config.source_path == default_config_path()
     assert config.summarisers == ["chatgpt", "claude", "grok", "deepseek"]
+    assert config.consolidator == "gemini"
     assert config.providers["deepseek"].max_output_tokens == 32768
     assert config.prompts["correction"].exists()
     assert config.prompt_sets_dir.exists()
@@ -219,16 +220,20 @@ def test_apply_prompt_set_rejects_path_names(tmp_path):
         apply_prompt_set(config, "../pr1")
 
 
-def test_master_config_model_aliases_resolve():
-    config = load_config("config/master_config.yaml")
+@pytest.mark.parametrize("config_path", [Path("config/master_config.yaml"), default_config_path()])
+def test_neon_model_aliases_resolve(config_path):
+    config = load_config(config_path)
 
     assert apply_consolidator(config, None) is config
-    assert apply_consolidator(config, "argon").consolidator == "gemini_argon_medium"
-    assert apply_consolidator(config, "carbon").consolidator == "gemini_carbon_medium"
     assert apply_consolidator(config, "neon").consolidator == "gemini_neon_medium"
     assert apply_consolidator(config, "neonhigh").consolidator == "gemini_neon_high"
     # A full provider name works without an alias.
-    assert apply_consolidator(config, "gemini_argon_high").consolidator == "gemini_argon_high"
+    assert apply_consolidator(config, "gemini_neon_high").consolidator == "gemini_neon_high"
+
+
+def test_master_config_carbon_alias_resolves():
+    config = load_config("config/master_config.yaml")
+    assert apply_consolidator(config, "carbon").consolidator == "gemini_carbon_medium"
 
 
 def test_apply_consolidator_changes_only_the_consolidator(tmp_path):

@@ -38,7 +38,7 @@ class AppConfig:
     selected_prompt_set: str | None
     output: dict[str, Any]
     runtime: dict[str, Any]
-    # Short CLI names for provider IDs, e.g. {"argon": "gemini_argon_medium"}.
+    # Short CLI names for provider IDs, e.g. {"neon": "gemini_neon_medium"}.
     model_aliases: dict[str, str] = field(default_factory=dict)
 
 

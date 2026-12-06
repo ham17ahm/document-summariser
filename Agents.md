@@ -46,7 +46,7 @@ The file has four sections, in this order:
 3. `vendors` holds the settings shared by all of one company's models (`type`, `api_key_env`, `base_url`).
 4. `language`, `ocr`, `prompts`, `prompt_sets`, `output`, `runtime`.
 
-`model_aliases` (placed right after `pipeline`) maps short CLI names to provider IDs, e.g. `argon: gemini_argon_medium`. `summarise input.pdf -m <alias-or-provider-id>` overrides `pipeline.consolidator` for that run only (whole batch); the other stages are unaffected. Resolution lives in `config.py` (`resolve_model_name`, `apply_consolidator`) and runs before the preflight key check. An alias pointing at a missing provider raises `ConfigError` at load time; an unknown `-m` name raises `ConfigError` before OCR. `resolve_model_name` is stage-agnostic, so a flag for another stage can reuse it.
+`model_aliases` (placed right after `pipeline`) maps short CLI names to provider IDs, e.g. `neon: gemini_neon_medium`. `summarise input.pdf -m <alias-or-provider-id>` overrides `pipeline.consolidator` for that run only (whole batch); the other stages are unaffected. Resolution lives in `config.py` (`resolve_model_name`, `apply_consolidator`) and runs before the preflight key check. An alias pointing at a missing provider raises `ConfigError` at load time; an unknown `-m` name raises `ConfigError` before OCR. `resolve_model_name` is stage-agnostic, so a flag for another stage can reuse it.
 
 A provider entry names a `vendor` and inherits that vendor's settings; values on the entry itself win. `vendor` is optional, so entries that spell out `type` and `api_key_env` still load. The merge happens in `config.py` (`_apply_vendor_defaults`); `ProviderConfig` and the provider registry are unaffected. An unknown vendor name raises `ConfigError` at load time.
 
@@ -208,7 +208,7 @@ Summarisers:  chatgpt_gpt6        (gpt-6-astra)
               claude              (claude-opus-4-7)
               grok                (grok-4.3)
               deepseek            (deepseek-v4-pro)
-Consolidator: gemini_argon_medium (gemini-4-argon, medium thinking)
+Consolidator: gemini_neon_medium  (gemini-4-neon, medium thinking)
 ```
 
 To add a model, add a `providers` entry with `vendor`, `model`, and `max_output_tokens`, then reference its ID in `pipeline`. Add a new `vendors` entry only for a new company, and a new registry factory only for a new API type.

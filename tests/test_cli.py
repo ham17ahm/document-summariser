@@ -41,11 +41,11 @@ def test_parser_accepts_prompt_set_aliases():
 
 def test_parser_accepts_model_aliases():
     default_args = build_parser().parse_args(["a.pdf"])
-    long_args = build_parser().parse_args(["a.pdf", "--model", "argon"])
+    long_args = build_parser().parse_args(["a.pdf", "--model", "neon"])
     short_args = build_parser().parse_args(["a.pdf", "-m", "carbon"])
 
     assert default_args.model is None
-    assert long_args.model == "argon"
+    assert long_args.model == "neon"
     assert short_args.model == "carbon"
 
 
@@ -66,8 +66,8 @@ def test_help_uses_current_prompt_folders_and_model_config(tmp_path, monkeypatch
     out = capsys.readouterr().out
     assert "complete-set" in out
     assert "incomplete-set" not in out
-    assert "argonhigh" in out
-    assert "gemini_argon_high" in out
+    assert "neonhigh" in out
+    assert "gemini_neon_high" in out
 
     complete.rename(complete.with_name("new-set"))
     config["model_aliases"] = {"new-alias": "new-provider"}
@@ -83,7 +83,7 @@ def test_help_uses_current_prompt_folders_and_model_config(tmp_path, monkeypatch
     assert "Provider IDs (-m)" in captured.out and "new-provider" in captured.out
     assert "Default model" in captured.out
     assert "complete-set" not in captured.out
-    assert "argonhigh" not in captured.out
+    assert "neonhigh" not in captured.out
     assert captured.err == ""
 
 
@@ -162,7 +162,7 @@ def test_single_pdf_forwards_prompt_set(tmp_path, monkeypatch, capsys):
 
     monkeypatch.setattr("document_summariser.cli.run_document_summary", fake_run)
 
-    exit_code = main(["a.pdf", "--config", str(config_path), "--out", "runs", "-p", "pr2", "--model", "argon"])
+    exit_code = main(["a.pdf", "--config", str(config_path), "--out", "runs", "-p", "pr2", "--model", "neon"])
 
     assert exit_code == 0
     assert seen == {
@@ -170,7 +170,7 @@ def test_single_pdf_forwards_prompt_set(tmp_path, monkeypatch, capsys):
         "config_path": str(config_path),
         "output_dir": "runs",
         "prompt_set": "pr2",
-        "consolidator": "argon",
+        "consolidator": "neon",
     }
     assert (tmp_path / "a.txt").read_text(encoding="utf-8") == "summary"
     out = capsys.readouterr().out

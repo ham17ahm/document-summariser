@@ -87,10 +87,10 @@ Select the consolidation model for one run, without editing the config:
 
 ```bash
 .venv/bin/summarise path/to/input.pdf -m carbon
-.venv/bin/summarise a.pdf b.pdf -p default --model argon
+.venv/bin/summarise a.pdf b.pdf -p default --model neonhigh
 ```
 
-The short names (`argon`, `argonhigh`, `carbon`, `neon`, `neonhigh`) are defined under `model_aliases` in `config/master_config.yaml`; add or rename lines there as models change. A full provider name such as `-m gemini_argon_high` also works. Without `-m`, `pipeline.consolidator` is used. Only the consolidation step is affected.
+The short names (`carbon`, `neon`, `neonhigh`) are defined under `model_aliases` in `config/master_config.yaml`. A full provider name such as `-m gemini_neon_high` also works. Without `-m`, the CLI uses `pipeline.consolidator`. This flag selects the consolidation model for the whole batch.
 
 Each run creates a timestamped directory containing:
 
@@ -109,7 +109,7 @@ The canonical editable configuration lives in `config/master_config.yaml`.
 - OCR provider: Google Cloud Vision
 - Correction provider: `gemini` (Gemini 2.5 Flash)
 - Summarisers: `chatgpt_gpt6` (GPT-6), `claude` (Claude Opus 4.7), `grok` (Grok 4.3), `deepseek` (DeepSeek V4 Pro)
-- Consolidator: `gemini_argon_medium` (Gemini 4 Argon, medium thinking)
+- Consolidator: `gemini_neon_medium` (Gemini 4 Neon, medium thinking)
 - Output: plain UTF-8 Urdu text
 
 Provider credentials are read from environment variables named by each provider's `api_key_env`.
@@ -134,59 +134,52 @@ providers:
 
 Anything written on the provider entry overrides the vendor's value. `vendor` is optional: entries that spell out `type` and `api_key_env` themselves still load as before.
 
-### Optional Gemini 4 Argon and GPT-6 providers
+### Gemini 4 and GPT-6 providers
 
-The repository config currently selects GPT-6 for summarisation and Gemini 4 Argon
-Medium for consolidation. The previous providers remain available, and packaged
-defaults are unchanged. Four additional provider IDs are available:
+The repository config selects GPT-6 for summarisation and Gemini 4 Neon Medium
+for consolidation. Both Neon presets are also available in the packaged config.
 
 | Provider ID | Model | Thinking / reasoning |
 | --- | --- | --- |
-| `gemini_argon_medium` | `gemini-4-argon` | medium |
-| `gemini_argon_high` | `gemini-4-argon` | high |
 | `gemini_carbon_medium` | `gemini-4-carbon` | medium |
 | `gemini_neon_medium` | `gemini-4-neon` | medium |
 | `gemini_neon_high` | `gemini-4-neon` | high |
 | `chatgpt_gpt6` | `gpt-6-astra` | medium |
 
-To opt in, edit the existing `pipeline` block in `config/master_config.yaml`, for example:
+To use Neon Medium for OCR correction and Neon High for consolidation, edit the
+existing `pipeline` block in `config/master_config.yaml`:
 
 ```yaml
 pipeline:
-  correction_provider: gemini_argon_medium
+  correction_provider: gemini_neon_medium
   summarisers: [chatgpt_gpt6, claude, grok, deepseek]
-  consolidator: gemini_argon_high
+  consolidator: gemini_neon_high
   min_summaries: 4
 ```
 
 Then run `summarise input.pdf` or `python summarise_pdf.py input.pdf` as usual.
 Selections also apply to the whole batch and work with `--prompt-set`.
-Each stage can be selected independently. To use Argon for an independent
-summary, replace one entry in `summarisers` with either Argon ID. Keep four
+Each stage can be selected independently. To use Neon for an independent
+summary, replace one entry in `summarisers` with either Neon provider ID. Keep four
 entries with the supplied consolidation prompts, which have four summary slots.
 Restore `gemini`, `[chatgpt, claude, grok, deepseek]`, and `gemini_consolidate`
 to return to the repository's original pipeline. Unselected entries make no API calls.
 
-The new entries reuse `GEMINI_API_KEY` and `OPENAI_API_KEY`. GPT-6 uses the text-only
-OpenAI adapter; use Gemini for correction with page images. GPT-6 reasoning can
-be changed with `providers.chatgpt_gpt6.reasoning_effort` (for example, `high`);
-do not add `temperature`. Argon uses `thinking_config.thinking_level`, without
-`thinking_budget`. Existing Gemini budget settings are preserved.
-`gemini_carbon_medium` (Gemini 4 Carbon) exists only in `config/master_config.yaml`
-and is not selected by default; it uses the same `thinking_config.thinking_level`
-setting as Argon, costs the same per token, but thinks longer and responds more slowly.
-`gemini_neon_medium` and `gemini_neon_high` (Gemini 4 Neon) also exist only in the master config and are
-not selected by default; use them per run with `-m neon` or `-m neonhigh`. Neon costs
-`$3` in / `$15` out per 1M tokens and rejects `thinking_budget`; keep `thinking_level` set.
+The Gemini and GPT-6 entries use `GEMINI_API_KEY` and `OPENAI_API_KEY`,
+respectively. Use Gemini for correction with page images. Set GPT-6 reasoning
+with `providers.chatgpt_gpt6.reasoning_effort`, such as `high`, and leave
+`temperature` unset. Use `thinking_config.thinking_level` alone for Neon and Carbon.
+Select Neon per run with `-m neon` or `-m neonhigh`. The master config also offers
+Carbon with `-m carbon`.
 
 Update dependencies in your active environment with `python -m pip install -e ".[dev]"`.
-Argon's high preset needs `google-genai>=2.30.1` for automatic continuation above
-the non-streaming token cap. The presets allow 32,768 tokens for medium and
-65,536 for high, including thinking tokens. High thinking can take longer and
-cost more; increase `runtime.request_timeout_seconds` if requests time out.
-Actual model access depends on your provider account.
+Neon costs $3 per million input tokens and $15 per million output tokens. Its
+presets allow 32,768 tokens for medium and 65,536 for high, including thinking
+tokens. High thinking can take longer and cost more. Increase
+`runtime.request_timeout_seconds` if requests time out. Actual model access
+depends on your provider account.
 
-API references: [Gemini 4 Argon](https://ai.google.dev/gemini-api/docs/generate-content/latest-model)
+API references: [Gemini 4 Neon](https://aistudio.google.com/docs/models/gemini-4-neon)
 and [GPT-6](https://developers.openai.com/api/docs/guides/latest-model).
 
 Model requests separate stable instructions from variable document content so provider-side

@@ -51,10 +51,9 @@ pipeline:
   summarisers: [chatgpt_gpt6, claude, grok, deepseek]
 
   # Job 3: merge the four summaries into the final text.
-  # Alternatives: gemini_carbon_medium (deeper reasoning, slower, more thinking),
-  # gemini_neon_medium / gemini_neon_high (newer, faster than Carbon).
+  # Alternatives: gemini_neon_high for more thinking, or gemini_carbon_medium.
   # For a single run, override this with -m (see model_aliases below).
-  consolidator: gemini_argon_medium
+  consolidator: gemini_neon_medium
 
   # How many of the summaries must succeed for the run to continue.
   # 4 = all must succeed. Lower it (e.g. 3) to keep going when one service
@@ -65,15 +64,13 @@ pipeline:
 # without editing this file:
 #
 #     summarise letter.pdf -m carbon
-#     summarise letter.pdf -p report -m argon
-#     summarise letter.pdf -m neon
+#     summarise letter.pdf -p report -m neon
+#     summarise letter.pdf -m neonhigh
 #
 # Left side: the short name you type. Right side: an entry from STEP 2.
 # Add, rename or remove lines freely. Without -m, "consolidator" above is used.
-# A full STEP 2 name also works: -m gemini_argon_high
+# A full STEP 2 name also works: -m gemini_neon_high
 model_aliases:
-  argon: gemini_argon_medium
-  argonhigh: gemini_argon_high
   carbon: gemini_carbon_medium
   neon: gemini_neon_medium
   neonhigh: gemini_neon_high
@@ -111,7 +108,7 @@ model_aliases:
 #    openai, xai, anthropic       prompt_cache:  enabled: true
 #
 #  You may keep several entries for the same model with different settings
-#  (see gemini_argon_medium / gemini_argon_high below).
+#  (see gemini_neon_medium / gemini_neon_high below).
 #
 #  The "other model IDs" notes below were last checked in July 2026; check the
 #  vendor's documentation for the current list.
@@ -142,27 +139,8 @@ providers:
     thinking_config:
       thinking_budget: 1024
 
-  # Gemini 4 Argon, medium thinking.
-  gemini_argon_medium:
-    vendor: google
-    model: gemini-4-argon
-    max_output_tokens: 32768
-    thinking_config:
-      thinking_level: medium
-
-  # Gemini 4 Argon, high thinking: slower and costlier, more thorough.
-  gemini_argon_high:
-    vendor: google
-    model: gemini-4-argon
-    # Includes thinking tokens; requires google-genai>=2.30.1 for continuation.
-    max_output_tokens: 65536
-    thinking_config:
-      thinking_level: high
-
-  # Gemini 4 Carbon, medium thinking: deeper reasoning than Argon at the same
-  # per-token price, but it spends more thinking tokens and answers more slowly.
-  # Price per 1M tokens (same as Argon): $2 in / $10 out until 30 Nov 2026,
-  # then $4 in / $20 out. Thinking is billed as output.
+  # Gemini 4 Carbon, medium thinking. Standard price per 1M tokens:
+  # $4 in / $20 out, including thinking tokens in output.
   gemini_carbon_medium:
     vendor: google
     model: gemini-4-carbon
@@ -171,12 +149,9 @@ providers:
     thinking_config:
       thinking_level: medium
 
-  # Gemini 4 Neon (released 18 Nov 2026), medium thinking. Reported to be faster
-  # and cheaper per task than Carbon at similar quality. Neon's own default
-  # level is high, so keep thinking_level set explicitly.
-  # Price per 1M tokens: $3 in / $15 out (no scheduled change), so dearer than
-  # Argon/Carbon until 30 Nov 2026 and cheaper from 1 Dec. Thinking is billed
-  # as output. Does not accept thinking_budget.
+  # Gemini 4 Neon, medium thinking. Set the level explicitly because Neon
+  # defaults to high. Standard price per 1M tokens: $3 in / $15 out.
+  # Thinking is billed as output. Neon uses thinking_level.
   gemini_neon_medium:
     vendor: google
     model: gemini-4-neon

@@ -34,13 +34,13 @@ Layout (reorganised 2026-11-13): `pipeline` (which provider ID does each job), `
 - Correction: Gemini `gemini-2.5-flash`, `max_output_tokens: 16384`, `thinking_config.thinking_budget: 1024`.
 - Summarisers: `chatgpt_gpt6` (`gpt-6-astra`), Claude (`claude-opus-4-7`), Grok (`grok-4.3`), DeepSeek (`deepseek-v4-pro`).
 - DeepSeek: `max_output_tokens: 32768` in both master and packaged configs; the adapter sends this as `max_tokens`.
-- Consolidator: `gemini_argon_medium` (`gemini-4-argon`), `max_output_tokens: 32768`, `thinking_config.thinking_level: medium`. `gemini_argon_high` remains available in the catalogue.
+- Consolidator: `gemini_neon_medium` (`gemini-4-neon`), `max_output_tokens: 32768`, `thinking_config.thinking_level: medium`. `gemini_neon_high` offers high thinking and a 65536-token cap.
 - `pipeline.min_summaries: 4` remains unchanged.
 
 ## Consolidation Model Selection (verified 2026-11-14)
 
 - `-m/--model` accepts a `model_aliases` short name or a full provider ID and overrides only consolidation for one run or the entire batch. It works with `-p/--prompt-set`; correction, summarisers, and prompt selection are otherwise unchanged.
-- Master aliases: `argon` -> `gemini_argon_medium`, `argonhigh` -> `gemini_argon_high`, `carbon` -> `gemini_carbon_medium`, `neon` -> `gemini_neon_medium`, `neonhigh` -> `gemini_neon_high`. Packaged defaults include the two Argon aliases only.
+- Master aliases: `carbon` -> `gemini_carbon_medium`, `neon` -> `gemini_neon_medium`, `neonhigh` -> `gemini_neon_high`. The packaged config includes the two Neon aliases.
 - Without `-m`, the configured consolidator is preserved. Omitting `model_aliases` remains supported; an explicitly supplied value must be a mapping (including rejection of null).
 - Alias names and targets must be nonempty strings without surrounding whitespace. Targets must exist. An alias cannot redirect an existing provider ID; an alias pointing to its own provider ID is allowed.
 - Empty or whitespace-only model input is rejected. Invalid configuration, unknown model names, and missing selected-provider API keys fail before OCR or artifact creation.

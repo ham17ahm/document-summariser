@@ -16,7 +16,7 @@ from document_summariser.providers.registry import build_provider_registry
 def test_optional_models_match_packaged_defaults():
     master = load_config("config/master_config.yaml")
     packaged = load_config()
-    for name in ("gemini_argon_medium", "gemini_argon_high", "chatgpt_gpt6"):
+    for name in ("gemini_neon_medium", "gemini_neon_high", "chatgpt_gpt6"):
         assert master.providers[name] == packaged.providers[name]
         assert name not in packaged.summarisers
         assert name not in (packaged.correction_provider, packaged.consolidator)
@@ -62,11 +62,11 @@ def fake_apis(monkeypatch):
 def test_new_models_through_full_pipeline(tmp_path, monkeypatch, fake_apis, level):
     master = load_config("config/master_config.yaml")
     raw = master.raw
-    argon = f"gemini_argon_{level}"
+    neon = f"gemini_neon_{level}"
     raw["pipeline"].update(
-        correction_provider=argon,
-        summarisers=["chatgpt_gpt6", argon, "grok", "deepseek"],
-        consolidator=argon,
+        correction_provider=neon,
+        summarisers=["chatgpt_gpt6", neon, "grok", "deepseek"],
+        consolidator=neon,
     )
     for name in ("grok", "deepseek"):
         raw["providers"][name]["type"] = "mock"
@@ -93,12 +93,14 @@ def test_new_models_through_full_pipeline(tmp_path, monkeypatch, fake_apis, leve
     manifest = json.loads((result.artifacts.root / "manifest.json").read_text(encoding="utf-8"))
     assert all(stage["status"] == "succeeded" for stage in manifest["stages"].values())
     assert manifest["prompt_set"] == "default"
+    assert manifest["consolidator"] == neon
+    assert manifest["providers"][neon]["model"] == "gemini-4-neon"
     assert manifest["correction_attachments"]["sent"] == 1
     assert manifest["summarisation_providers"]["failed"] == {}
     assert len(result.context.summaries) == 4
     assert len(fake_apis["gemini"]) == 3
     for call in fake_apis["gemini"]:
-        assert call["model"] == "gemini-4-argon"
+        assert call["model"] == "gemini-4-neon"
         assert call["config"].thinking_config.thinking_level.value.lower() == level
         assert call["config"].thinking_config.thinking_budget is None
         assert call["config"].max_output_tokens == (32768 if level == "medium" else 65536)
