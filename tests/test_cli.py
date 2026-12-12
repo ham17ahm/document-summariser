@@ -1,10 +1,33 @@
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from types import SimpleNamespace
 
 import yaml
 
-from document_summariser.cli import _print_quality_summary, build_parser, main
+from document_summariser.cli import _print_quality_summary, build_parser, copy_final_text, main
 from document_summariser.config import default_config_path
+
+
+def test_concurrent_copies_keep_distinct_contents(tmp_path):
+    sources = [tmp_path / f"source-{i}.txt" for i in range(8)]
+    for source in sources:
+        source.write_bytes(source.name.encode())
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        copies = list(pool.map(lambda src: copy_final_text(src, tmp_path / "report.txt"), sources))
+    assert len(set(copies)) == len(sources)
+    assert [path.read_bytes() for path in copies] == [src.read_bytes() for src in sources]
+
+
+def test_overwrite_does_not_write_through_hard_link_to_pdf(tmp_path):
+    pdf = tmp_path / "report.pdf"
+    pdf.write_bytes(b"%PDF-1.7\n")
+    destination = tmp_path / "report.txt"
+    destination.hardlink_to(pdf)
+    source = tmp_path / "output.txt"
+    source.write_bytes(b"summary")
+    copy_final_text(source, destination, overwrite=True)
+    assert pdf.read_bytes() == b"%PDF-1.7\n"
+    assert destination.read_bytes() == b"summary"
 
 
 def _write_discovery_config(tmp_path):

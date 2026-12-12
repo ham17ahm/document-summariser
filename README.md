@@ -64,6 +64,13 @@ The installed `summarise` CLI also copies the final TXT to the configured final
 output folder by default. Use `--no-publish-final` only when you want run
 artifacts without that extra final TXT copy.
 
+Both entry points preserve existing files by numbering copies, for example
+`report (1).txt`. Use `--overwrite` to replace existing final text files.
+Same-name PDFs in one batch still get separate files in completion order.
+For a single PDF, `--final-text path/to/summary.txt` requests an additional
+copy and requires a `.txt` extension. Combine it with `--no-publish-final`
+to skip the configured output folder.
+
 Both `summarise` and `python summarise_pdf.py` show the available `-p` prompt
 sets and `-m` model aliases and provider IDs at startup. Run either command
 with `--help` or without a PDF to see the list without processing a document.

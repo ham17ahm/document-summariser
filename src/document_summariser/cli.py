@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 import argparse
-import shutil
 import os
+import shutil
 import sys
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from itertools import count
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from textwrap import fill
 
 from document_summariser.application import SummaryRunResult, run_document_summary
@@ -42,7 +44,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--final-text",
         default=None,
-        help="Optional path for a copy of the final TXT output. Single PDF only.",
+        help="Optional .txt path for a copy of the final output. Single PDF only.",
+    )
+    parser.add_argument(
+        "--overwrite",
+        action="store_true",
+        help="Replace existing final .txt files. By default, copies get numbered names.",
     )
     parser.add_argument(
         "--publish-final",
@@ -90,6 +97,9 @@ def main(argv: list[str] | None = None) -> int:
     elif len(args.pdf) > 1 and args.final_text:
         print("Error: --final-text cannot be used with multiple input PDFs.", file=sys.stderr)
         return 1
+    elif args.final_text and Path(args.final_text).suffix.lower() != ".txt":
+        print("Error: --final-text must end in .txt.", file=sys.stderr)
+        return 1
 
     try:
         options = _format_available_options(load_config(args.config))
@@ -112,11 +122,14 @@ def main(argv: list[str] | None = None) -> int:
                 prompt_set=args.prompt_set,
                 consolidator=args.model,
             )
+            destinations = []
             if args.final_text:
-                final_text = copy_final_text(result.output_text_path, Path(args.final_text))
-                print(f"Wrote final TXT to {final_text}")
+                destinations.append(Path(args.final_text).expanduser().absolute())
             if args.publish_final:
-                print(f"Wrote final TXT to {publish_final_text(result)}")
+                destinations.append(_final_text_path(result))
+            for destination in dict.fromkeys(destinations):
+                final_text = copy_final_text(result.output_text_path, destination, overwrite=args.overwrite)
+                print(f"Wrote final TXT to {final_text}")
             _print_quality_summary(result)
             print(f"Wrote run artifacts to {result.artifacts.root}")
             return 0
@@ -132,6 +145,7 @@ def main(argv: list[str] | None = None) -> int:
         args.publish_final,
         args.prompt_set,
         args.model,
+        args.overwrite,
     )
 
 
@@ -170,8 +184,10 @@ def _run_concurrent(
     publish_final: bool = False,
     prompt_set: str | None = None,
     consolidator: str | None = None,
+    overwrite: bool = False,
 ) -> int:
     any_failed = False
+    published: set[Path] = set()
     # Each pipeline already fans out its own summariser threads; running every
     # PDF at once multiplies that into a rate-limit storm against shared keys.
     max_workers = max(1, min(parallel, len(pdf_paths)))
@@ -186,7 +202,13 @@ def _run_concurrent(
             try:
                 result = future.result()
                 if publish_final:
-                    print(f"[{label}] Wrote final TXT to {publish_final_text(result)}")
+                    destination = _final_text_path(result)
+                    final_text = copy_final_text(
+                        result.output_text_path, destination,
+                        overwrite=overwrite and destination not in published,
+                    )
+                    published.add(final_text)
+                    print(f"[{label}] Wrote final TXT to {final_text}")
                 _print_quality_summary(result, label=label)
                 print(f"[{label}] Wrote run artifacts to {result.artifacts.root}")
             except Exception as exc:  # noqa: BLE001 - report per-PDF failures without stopping others
@@ -234,21 +256,42 @@ def _print_quality_summary(result: SummaryRunResult, label: str | None = None) -
         print(f"{prefix}Warning: {warning.get('reason', 'correction quality warning')}")
 
 
-def copy_final_text(source: Path, destination: Path) -> Path:
-    destination = destination.resolve()
+def copy_final_text(source: Path, destination: Path, *, overwrite: bool = False) -> Path:
+    if destination.suffix.lower() != ".txt":
+        raise ValueError("Final output must end in .txt.")
+    destination = destination.absolute()
     destination.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(source, destination)
-    return destination
+    if overwrite:
+        # Replace the directory entry without writing through links to other files.
+        temp = NamedTemporaryFile(dir=destination.parent, delete=False)
+        staged = Path(temp.name)
+        try:
+            with temp, source.open("rb") as summary:
+                shutil.copyfileobj(summary, temp)
+            return staged.replace(destination)
+        finally:
+            staged.unlink(missing_ok=True)
+
+    for index in count():
+        candidate = destination if not index else destination.with_stem(f"{destination.stem} ({index})")
+        try:
+            output = candidate.open("xb")
+        except FileExistsError:
+            continue
+        try:
+            with output, source.open("rb") as summary:
+                shutil.copyfileobj(summary, output)
+        except BaseException:
+            candidate.unlink(missing_ok=True)
+            raise
+        return candidate
 
 
-def publish_final_text(result: SummaryRunResult) -> Path:
+def _final_text_path(result: SummaryRunResult) -> Path:
     final_dir = Path(
         result.config.output.get("final_text_directory", result.input_pdf.parent)
     ).expanduser()
-    return copy_final_text(
-        result.output_text_path,
-        final_dir / result.input_pdf.with_suffix(".txt").name,
-    )
+    return final_dir.absolute() / result.input_pdf.with_suffix(".txt").name
 
 
 if __name__ == "__main__":
