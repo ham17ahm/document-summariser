@@ -234,7 +234,8 @@ Prompt rules:
 
 - Keep prompt text in prompt files.
 - Preserve strict placeholder rendering.
-- Keep editable prompts and packaged default prompts in sync when needed.
+- Keep `prompts/correction.prompt.txt` and `prompts/sets/default/` in sync with their packaged copies (a test checks this).
+- The default summarise/consolidate prompts live only in `prompts/sets/default/`; both configs point there when no `-p` is given.
 - Selectable prompt sets live under `prompts/sets/<name>/` and must contain `summarise.prompt.txt` and `consolidate.prompt.txt`.
 - Users select a prompt set with `summarise input.pdf -p <name>` or `summarise input.pdf --prompt-set <name>`; the same set applies to the whole batch.
 - Prompt sets override only summarise and consolidate prompts. Keep the OCR correction prompt fixed by config unless explicitly asked to change that contract.
@@ -301,7 +302,7 @@ summarise --help
 Expected current test result:
 
 ```text
-86 passed
+98 passed
 ```
 
 On Windows/sandbox setups, pytest may need to run outside the sandbox because temp directories can receive ACLs the sandbox cannot scan.

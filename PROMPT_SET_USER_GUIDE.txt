@@ -207,8 +207,8 @@ summarise .\input.pdf -p prompts\sets\pr1
 
 If you do not use -p or --prompt-set, the app uses the normal prompts from:
 
-prompts\summarise.prompt.txt
-prompts\consolidate.prompt.txt
+prompts\sets\default\summarise.prompt.txt
+prompts\sets\default\consolidate.prompt.txt
 
 Example:
 
@@ -222,9 +222,8 @@ summarise .\input.pdf -p extended
 
 When no prompt is selected:
 
-- No prompt-set folder is loaded.
+- The prompts in prompts\sets\default\ are used, the same as with -p default.
 - The run manifest records prompt_set as empty/null.
-- The configured top-level summarise and consolidate prompts are used.
 - The OCR correction prompt is still read from config.
 
 Use no prompt set for the normal summarisation style. Use -p extended only

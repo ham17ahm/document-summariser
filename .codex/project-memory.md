@@ -68,13 +68,13 @@ Layout (reorganised 2026-11-13): `pipeline` (which provider ID does each job), `
 ## Prompt Files
 
 - `prompts/correction.prompt.txt`: OCR correction against attached handwritten page images.
-- `prompts/summarise.prompt.txt`: first-person, conversational/respectful Urdu correspondence summary style.
-- `prompts/consolidate.prompt.txt`: four-summary consolidation using `summary1` through `summary4`.
+- `prompts/sets/default/summarise.prompt.txt`: first-person, conversational/respectful Urdu correspondence summary style.
+- `prompts/sets/default/consolidate.prompt.txt`: four-summary consolidation using `summary1` through `summary4`.
 - Packaged default copies live under `src/document_summariser/defaults/prompts/`.
 - Selectable prompt sets live under `prompts/sets/<name>/` and packaged copies under `src/document_summariser/defaults/prompts/sets/<name>/`.
 - A prompt set must contain `summarise.prompt.txt` and `consolidate.prompt.txt`; the OCR correction prompt remains fixed by config.
 - Use `summarise input.pdf -p <name>` or `summarise input.pdf --prompt-set <name>` to apply a prompt set to one PDF or the whole batch.
-- `prompts/sets/default/` is the baseline selectable set copied from the current summarise/consolidate prompts.
+- `prompts/sets/default/` is the only copy of the default summarise/consolidate prompts; config points to it, so it is used with or without `-p default`.
 
 ## Credentials And Secrets
 

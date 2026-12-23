@@ -344,8 +344,8 @@ class StaticOcrAdapter:
 def _write_mock_config(tmp_path: Path) -> Path:
     config_path = tmp_path / "config.yaml"
     correction = Path("prompts/correction.prompt.txt").resolve()
-    summarise = Path("prompts/summarise.prompt.txt").resolve()
-    consolidate = Path("prompts/consolidate.prompt.txt").resolve()
+    summarise = Path("prompts/sets/default/summarise.prompt.txt").resolve()
+    consolidate = Path("prompts/sets/default/consolidate.prompt.txt").resolve()
     config_path.write_text(
         f"""
 language:
@@ -394,8 +394,8 @@ runtime:
 def _write_order_config(tmp_path: Path) -> Path:
     config_path = tmp_path / "order-config.yaml"
     correction = Path("prompts/correction.prompt.txt").resolve()
-    summarise = Path("prompts/summarise.prompt.txt").resolve()
-    consolidate = Path("prompts/consolidate.prompt.txt").resolve()
+    summarise = Path("prompts/sets/default/summarise.prompt.txt").resolve()
+    consolidate = Path("prompts/sets/default/consolidate.prompt.txt").resolve()
     config_path.write_text(
         f"""
 language:

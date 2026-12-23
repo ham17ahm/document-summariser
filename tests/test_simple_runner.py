@@ -92,8 +92,8 @@ def test_custom_copy_preserves_existing_file_unless_overwrite(tmp_path, monkeypa
 def _write_mock_config(tmp_path: Path, final_text_directory: Path | None = None) -> Path:
     config_path = tmp_path / "config.yaml"
     correction = Path("prompts/correction.prompt.txt").resolve()
-    summarise = Path("prompts/summarise.prompt.txt").resolve()
-    consolidate = Path("prompts/consolidate.prompt.txt").resolve()
+    summarise = Path("prompts/sets/default/summarise.prompt.txt").resolve()
+    consolidate = Path("prompts/sets/default/consolidate.prompt.txt").resolve()
     config_path.write_text(
         f"""
 language:

@@ -97,8 +97,8 @@ vendors:
 
 prompts:
   correction: prompts/correction.prompt.txt
-  summarise: prompts/summarise.prompt.txt
-  consolidate: prompts/consolidate.prompt.txt
+  summarise: prompts/sets/default/summarise.prompt.txt
+  consolidate: prompts/sets/default/consolidate.prompt.txt
 
 prompt_sets:
   directory: prompts/sets

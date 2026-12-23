@@ -200,7 +200,7 @@ Prompt sets live under `prompts/sets/<name>/`. Each set must contain:
 - `summarise.prompt.txt`
 - `consolidate.prompt.txt`
 
-The correction prompt remains fixed by config. To add a new selectable prompt style, copy `prompts/sets/default/` to a new folder such as `prompts/sets/pr1/`, edit the two prompt files, then run with `--prompt-set pr1`.
+When no set is selected, the config uses `prompts/sets/default/`. The correction prompt remains fixed by config. To add a new selectable prompt style, copy `prompts/sets/default/` to a new folder such as `prompts/sets/pr1/`, edit the two prompt files, then run with `--prompt-set pr1`.
 
 ## Tests
 

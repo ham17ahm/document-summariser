@@ -72,6 +72,17 @@ def test_packaged_default_config_loads():
     assert config.output["format"] == "txt"
 
 
+def test_both_configs_use_matching_default_prompts():
+    master = load_config("config/master_config.yaml")
+    packaged = load_config()
+
+    for config in (master, packaged):
+        default_set = apply_prompt_set(config, "default")
+        assert config.prompts == default_set.prompts
+    for name in ("correction", "summarise", "consolidate"):
+        assert master.prompts[name].read_text(encoding="utf-8") == packaged.prompts[name].read_text(encoding="utf-8")
+
+
 def test_preferred_config_path_uses_repository_master_config():
     assert preferred_config_path() == Path("config/master_config.yaml").resolve()
 
@@ -79,8 +90,8 @@ def test_preferred_config_path_uses_repository_master_config():
 def test_config_requires_correction_provider(tmp_path):
     config_path = tmp_path / "config.yaml"
     correction = Path("prompts/correction.prompt.txt").resolve()
-    summarise = Path("prompts/summarise.prompt.txt").resolve()
-    consolidate = Path("prompts/consolidate.prompt.txt").resolve()
+    summarise = Path("prompts/sets/default/summarise.prompt.txt").resolve()
+    consolidate = Path("prompts/sets/default/consolidate.prompt.txt").resolve()
     config_path.write_text(
         f"""
 pipeline:
@@ -106,8 +117,8 @@ prompts:
 def _write_vendor_config(tmp_path: Path, providers_yaml: str) -> Path:
     config_path = tmp_path / "config.yaml"
     correction = Path("prompts/correction.prompt.txt").resolve()
-    summarise = Path("prompts/summarise.prompt.txt").resolve()
-    consolidate = Path("prompts/consolidate.prompt.txt").resolve()
+    summarise = Path("prompts/sets/default/summarise.prompt.txt").resolve()
+    consolidate = Path("prompts/sets/default/consolidate.prompt.txt").resolve()
     config_path.write_text(
         f"""
 pipeline:
@@ -291,8 +302,8 @@ def test_model_alias_can_repeat_its_own_provider_id(tmp_path):
 def _write_alias_config(tmp_path: Path, alias_line: str) -> Path:
     config_path = tmp_path / "config.yaml"
     correction = Path("prompts/correction.prompt.txt").resolve()
-    summarise = Path("prompts/summarise.prompt.txt").resolve()
-    consolidate = Path("prompts/consolidate.prompt.txt").resolve()
+    summarise = Path("prompts/sets/default/summarise.prompt.txt").resolve()
+    consolidate = Path("prompts/sets/default/consolidate.prompt.txt").resolve()
     config_path.write_text(
         f"""
 pipeline:
@@ -321,8 +332,8 @@ prompts:
 def _write_prompt_set_config(tmp_path: Path) -> Path:
     config_path = tmp_path / "config.yaml"
     correction = Path("prompts/correction.prompt.txt").resolve()
-    summarise = Path("prompts/summarise.prompt.txt").resolve()
-    consolidate = Path("prompts/consolidate.prompt.txt").resolve()
+    summarise = Path("prompts/sets/default/summarise.prompt.txt").resolve()
+    consolidate = Path("prompts/sets/default/consolidate.prompt.txt").resolve()
     config_path.write_text(
         f"""
 pipeline:

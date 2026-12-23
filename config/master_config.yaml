@@ -280,11 +280,11 @@ ocr:
   low_confidence_threshold: 0.8
 
 # Instruction files given to the models. Edit the text inside those files,
-# not here.
+# not here. The default prompt set is used when no -p <name> is given.
 prompts:
   correction: prompts/correction.prompt.txt
-  summarise: prompts/summarise.prompt.txt
-  consolidate: prompts/consolidate.prompt.txt
+  summarise: prompts/sets/default/summarise.prompt.txt
+  consolidate: prompts/sets/default/consolidate.prompt.txt
 
 # Folder holding the selectable prompt sets (summarise input.pdf -p <name>).
 prompt_sets:
