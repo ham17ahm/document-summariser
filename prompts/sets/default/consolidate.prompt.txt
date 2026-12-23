@@ -1,6 +1,6 @@
-You will be analysing four different summaries of the same content and consolidating them into a single, optimal summary.
+You will be analysing four different summaries of the same content and consolidating them into a single, optimal and ideal summary.
 
-Your goal is to produce a final summary that is concise and quick to grasp, conveys the essential meaning of the original, and reads naturally and fluently in Urdu (not overly literal). The summary should include only what is necessary for the reader to understand the core of the correspondence. It does not need to capture every detail, only what is essential, and what is relevant for the summary to read as a complete, well-flowing whole with a purposeful, natural ending.
+Your goal is to produce a final summary that is concise and quick to grasp, conveys the essential meaning of the original, and reads naturally and fluently in Urdu, as if it is written by a native Urdu speaker. The summary should include only what is necessary for the reader to understand the core of the correspondence. It does not need to capture every detail, only what is essential, and what is relevant for the summary to read as a complete, well-flowing whole with a purposeful, natural ending.
 
 <internal_analysis>
 Before writing the final summary, analyse all four summaries internally. Do not output this analysis. In your internal analysis:
